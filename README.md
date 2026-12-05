@@ -23,6 +23,7 @@ native CUDA engine.
 - **Engine:** the [`qwen4-35b-5090`](https://github.com/BobClawblaw/TensorFold/tree/qwen4-35b-5090) branch of
   [BobClawblaw/TensorFold](https://github.com/BobClawblaw/TensorFold), pinned at `8b7bcdd51` (based on upstream
   [ashhart/TensorFold](https://github.com/ashhart/TensorFold) `df7412d48`).
+- **10-Question Logic Gate ([recipe-harness](https://github.com/BobClawblaw/recipe-harness)):** **9/10 (90.0%)** Thinking Off -> **10/10 (100.0%)** Thinking On (`0` truncated, `0` `<think>` leaks; Thinking On fixes `river-capacity` from `5` to `3`). Inspect live [Before/After + Chain-of-Thought traces](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/) and the [run `20261205-165134-logic` dossier](https://bobclawblaw.github.io/recipe-harness/target/cyber-frost-35b-nvfp4-5090/20261205-165134-logic/).
 - **API:** OpenAI-compatible (`/v1/chat/completions`, `/v1/models`) and Anthropic-compatible (`/v1/messages`) on port
   `30000`, model `Cyber-Frost-35B-NVFP4`.
 
@@ -113,6 +114,28 @@ JPEG, and WebP** all work out of the box (or point `[engine].lib_dir` at prebuil
 | `vision-multi-2img` (warm) | 2× PNG (640×360) | 492 | 256 | **`0.121s`** | **323.2 tok/s** | 161/241 (66.8%) | 25.6 GiB | **PASS** (both shapes + 4 text lines) |
 | `text-parity-aslr` (with `--vision`) | text only | 43 | 187 | `0.021s` | **235.2 tok/s** | 88/141 (62.4%) | 25.6 GiB | **Exact SHA** (`58745ee69e8a`) |
 | `vision-186k-needle` (cold) | 1× PNG (800×240) + ~186K log | 186,591 | 29 | `23.603s` | **237.7 tok/s** | 18/34 (52.9%) | **30.2 GiB** (`1.67 GiB` free) | **PASS** (text key + visual OCR + shape) |
+
+### 10-question logic gate (`recipe-harness` default benchmark: Thinking Off vs Thinking On)
+
+Measured with the default [recipe-harness](https://github.com/BobClawblaw/recipe-harness) 10-question anti-memorization logic assessment (`run 20261205-165134-logic`, greedy `temperature=0`, against the live default server with `--vision` and `196,608` context).
+
+Live interactive results (side-by-side Before/After replies and full Chain of Thought): [10-Question Logic Gate](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/) | [Run `20261205-165134-logic` Dossier](https://bobclawblaw.github.io/recipe-harness/target/cyber-frost-35b-nvfp4-5090/20261205-165134-logic/)
+
+- **Thinking Off** (`max_tokens=4,096`): **9/10 (90.0%)** | 4,721 completion tokens | 16.5s total | 0 truncated
+- **Thinking On** (`max_tokens=50,176`): **10/10 (100.0%)** | 6,110 completion tokens | 7,970 reasoning chars | 21.8s total | 0 truncated | 0 `<think>` leaks
+
+| # | Question | Dimension | Ground Truth | Thinking Off | Thinking On | Delta | Trace |
+|---:|---|---|---:|---|---|---|---|
+| 1 | `river-capacity` | Premise faithfulness (anti-memorization) | `3` | **FAIL** (`5`, 1.67s, 415 tok) | **PASS** (`3`, 4.10s, 1,027 tok, 2,620c think) | **+thinking fixed** | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/river-capacity/) |
+| 2 | `syllogism` | Formal quantifier and syllogistic logic | `C` | **PASS** (`C`, 1.48s, 377 tok) | **PASS** (`C`, 1.58s, 395 tok, 404c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/syllogism/) |
+| 3 | `knights-knaves` | Self-referential truth-table deduction | `Bob` | **PASS** (`Bob`, 1.36s, 302 tok) | **PASS** (`Bob`, 2.67s, 725 tok, 1,228c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/knights-knaves/) |
+| 4 | `scheduling-csp` | Constraint satisfaction and ordering | `Delta` | **PASS** (`Delta`, 1.37s, 421 tok) | **PASS** (`Delta`, 1.75s, 512 tok, 492c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/scheduling-csp/) |
+| 5 | `bayes-base-rate` | Conditional probability (base-rate Bayes) | `25` | **PASS** (`25`, 1.74s, 549 tok) | **PASS** (`25`, 1.10s, 342 tok, 115c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/bayes-base-rate/) |
+| 6 | `state-tracking` | Sequential state tracking and mutation | `23` | **PASS** (`23`, 1.58s, 511 tok) | **PASS** (`23`, 1.77s, 558 tok, 479c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/state-tracking/) |
+| 7 | `code-trace` | Algorithmic control-flow simulation | `68` | **PASS** (`68`, 1.50s, 457 tok) | **PASS** (`68`, 2.31s, 705 tok, 456c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/code-trace/) |
+| 8 | `adversarial-pigeonhole` | Adversarial worst-case combinatorics | `21` | **PASS** (`21`, 2.68s, 715 tok) | **PASS** (`21`, 2.86s, 778 tok, 1,366c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/adversarial-pigeonhole/) |
+| 9 | `modular-crt` | Modular arithmetic (staggered schedules) | `58` | **PASS** (`58`, 2.09s, 680 tok) | **PASS** (`58`, 2.73s, 851 tok, 472c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/modular-crt/) |
+| 10 | `dedup-invariant` | Non-linear ratio conservation invariant | `100` | **PASS** (`100`, 1.03s, 294 tok) | **PASS** (`100`, 0.89s, 217 tok, 338c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/cyber-frost-35b-nvfp4-5090/dedup-invariant/) |
 
 ### Full quality & exactness scorecard (`recipe-harness --plan full`, `196,608` + `--vision`)
 
