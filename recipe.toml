@@ -18,9 +18,9 @@ tokenizer_revision = "849378c8db0d4537b7c6731738147378729d8920"
 tokenizer_subdir = "tokenizer-compat"
 
 [engine]
-# Qwen4-35B-A3B CUDA + NVFP4-packed embedded MTP branch on BobClawblaw/TensorFold
+# Qwen4-35B-A3B CUDA + NVFP4-packed embedded MTP branch on cantkow/TensorFold
 # (based on upstream ashhart/TensorFold df7412d48).
-tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
+tensorfold_repo = "https://github.com/cantkow/TensorFold.git"
 tensorfold_branch = "qwen4-35b-5090"
 tensorfold_sha = "8b7bcdd51ba02948fba71e16e50acd30416e9a66"
 tensorfold_src = ""              # optional local TensorFold checkout; `build` adds a detached worktree under tf_cache
